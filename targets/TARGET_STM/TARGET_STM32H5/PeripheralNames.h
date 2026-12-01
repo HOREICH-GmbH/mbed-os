@@ -176,20 +176,32 @@ typedef enum {
 #if defined OCTOSPI1_R_BASE
 typedef enum {
     QSPI_1 = (int)OCTOSPI1_R_BASE,
+#if defined OCTOSPI2_R_BASE
+    QSPI_2 = (int)OCTOSPI2_R_BASE,
+#endif
 } QSPIName;
 #endif
 
 #if defined OCTOSPI1_R_BASE
 typedef enum {
     OSPI_1 = (int)OCTOSPI1_R_BASE,
+#if defined OCTOSPI2_R_BASE
+    OSPI_2 = (int)OCTOSPI2_R_BASE,
+#endif
 } OSPIName;
 #endif
 
 typedef enum {
-#if defined USB_DRD_FS_BASE 
+#if defined USB_DRD_FS_BASE
     USB_FS = (int)USB_DRD_FS_BASE
-#else
+#elif defined USB_DRD_BASE
     USB_FS = (int)USB_DRD_BASE
+#else
+    // STM32H5E4/E5/F4/F5: USB OTG instead of USB DRD
+    USB_FS = (int)USB_OTG_FS_BASE,
+#if defined USB_OTG_HS_BASE
+    USB_HS = (int)USB_OTG_HS_BASE
+#endif
 #endif
 } USBName;
 

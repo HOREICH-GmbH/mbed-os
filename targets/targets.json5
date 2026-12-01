@@ -2743,6 +2743,67 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
         "image_url": "https://www.st.com/bin/ecommerce/api/image.PF272542.en.feature-description-include-personalized-no-cpn-large.jpg"
     },
 
+	// STM32H5E5 / STM32H5F4 (4 MB flash, 1.5 MB SRAM, LTDC, USB OTG). HOREICH, 2026-12-01.
+	// USB: these parts have USB OTG (not the USB DRD of the H563), USBDEVICE not enabled yet.
+	"MCU_STM32H5E5xJ": {
+        "inherits": [
+            "MCU_STM32H5"
+        ],
+        "public": false,
+        "core": "Cortex-M33FE", // FPU + DSP extension (decided 2026-12-01)
+        "extra_labels_add": [
+            "STM32H5E5xJ"
+        ],
+        "macros_add": [
+            "STM32H5E5xx"
+        ],
+        "overrides": {
+            "network-default-interface-type": "ETHERNET",
+            // the H5E/H5F have no "low" LSE drive level (stm32h5xx_hal_rcc.h v1.7.0)
+            "lse-drive-load-level": "RCC_LSEDRIVE_MEDIUMLOW"
+        },
+        "device_has_add": [
+            "EMAC"
+        ]
+    },
+	"NUCLEO_H5E5ZJ": {
+        "inherits": [
+            "MCU_STM32H5E5xJ"
+        ],
+        "overrides": {
+            // X3 48 MHz crystal (MB2129)
+            "hse-value": 48000000,
+            "lse-available":  1,
+            "clock-source": "USE_PLL_HSE_XTAL|USE_PLL_HSI",
+            "default-adc-vref": 3.3
+        },
+        "supported_form_factors": [
+            "ARDUINO_UNO"
+        ],
+        "device_name": "STM32H5E5ZJTx"
+    },
+	"MCU_STM32H5F4xJ": {
+        "inherits": [
+            "MCU_STM32H5"
+        ],
+        "public": false,
+        "core": "Cortex-M33FE", // FPU + DSP extension (decided 2026-12-01)
+        "extra_labels_add": [
+            "STM32H5F4xJ"
+        ],
+        "macros_add": [
+            "STM32H5F4xx"
+        ],
+        "overrides": {
+            "network-default-interface-type": "ETHERNET",
+            // the H5E/H5F have no "low" LSE drive level (stm32h5xx_hal_rcc.h v1.7.0)
+            "lse-drive-load-level": "RCC_LSEDRIVE_MEDIUMLOW"
+        },
+        "device_has_add": [
+            "EMAC"
+        ]
+    },
+
     // STM32H7 Targets -------------------------------------------------------------------------------------------------
     "MCU_STM32H7": {
         "inherits": [

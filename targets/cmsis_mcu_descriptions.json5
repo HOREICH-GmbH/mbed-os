@@ -7700,6 +7700,166 @@
         "sub_family": "STM32H503",
         "vendor": "STMicroelectronics:13"
     },
+    "STM32H5E5ZJTx": {
+        "algorithms": [],
+        "family": "STM32H5 Series",
+        "from_pack": {
+            "pack": "STM32H5xx_DFP",
+            "url": "https://www.keil.com/pack/",
+            "vendor": "Keil",
+            "version": "none - entry written by hand from the CMSIS device header v1.7.0"
+        },
+        "memories": {
+            "Flash": {
+                "access": {
+                    "execute": true,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": false
+                },
+                "default": true,
+                "p_name": null,
+                "size": 4194304,
+                "start": 134217728,
+                "startup": true
+            },
+            // Combined SRAMs 1 to 5 (0x20000000-0x2017FFFF, stm32h5f4xx.h / stm32h5e5xx.h)
+            "SRAM1_5": {
+                "access": {
+                    "execute": true,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": true
+                },
+                "default": true,
+                "p_name": null,
+                "size": 0x180000, // 1536 kiB
+                "start": 0x20000000,
+                "startup": false
+            },
+            // Backup SRAM. This is mentioned in the datasheet but neither the reference manual nor the CMSIS pack
+            // gives its address...
+            // Got this info from a forum post: https://community.st.com/t5/stm32-mcus-products/backup-sram-on-stm32h563/td-p/580633
+            "SRAM_BKUP": {
+                "access": {
+                    "execute": false,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": true
+                },
+                "size": 0x1000,
+                "start": 0x40036400,
+                "startup": false
+            }
+        },
+        "name": "STM32H5E5ZJTx",
+        "processors": [
+            {
+                "address": null,
+                "ap": 1,
+                "apid": null,
+                "core": "CortexM33",
+                "default_reset_sequence": null,
+                "dp": 0,
+                "fpu": "SinglePrecision",
+                "mpu": "Present",
+                "name": null,
+                "svd": "CMSIS/SVD/STM32H5E5.svd",
+                "unit": 0
+            }
+        ],
+        "sub_family": "STM32H5E5",
+        "vendor": "STMicroelectronics:13"
+    },
+    "STM32H5F4IJTx": {
+        "algorithms": [],
+        "family": "STM32H5 Series",
+        "from_pack": {
+            "pack": "STM32H5xx_DFP",
+            "url": "https://www.keil.com/pack/",
+            "vendor": "Keil",
+            "version": "none - entry written by hand from the CMSIS device header v1.7.0"
+        },
+        "memories": {
+            "Flash": {
+                "access": {
+                    "execute": true,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": false
+                },
+                "default": true,
+                "p_name": null,
+                "size": 4194304,
+                "start": 134217728,
+                "startup": true
+            },
+            // Combined SRAMs 1 to 5 (0x20000000-0x2017FFFF, stm32h5f4xx.h / stm32h5e5xx.h)
+            "SRAM1_5": {
+                "access": {
+                    "execute": true,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": true
+                },
+                "default": true,
+                "p_name": null,
+                "size": 0x180000, // 1536 kiB
+                "start": 0x20000000,
+                "startup": false
+            },
+            // Backup SRAM. This is mentioned in the datasheet but neither the reference manual nor the CMSIS pack
+            // gives its address...
+            // Got this info from a forum post: https://community.st.com/t5/stm32-mcus-products/backup-sram-on-stm32h563/td-p/580633
+            "SRAM_BKUP": {
+                "access": {
+                    "execute": false,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": true
+                },
+                "size": 0x1000,
+                "start": 0x40036400,
+                "startup": false
+            }
+        },
+        "name": "STM32H5F4IJTx",
+        "processors": [
+            {
+                "address": null,
+                "ap": 1,
+                "apid": null,
+                "core": "CortexM33",
+                "default_reset_sequence": null,
+                "dp": 0,
+                "fpu": "SinglePrecision",
+                "mpu": "Present",
+                "name": null,
+                "svd": "CMSIS/SVD/STM32H5F4.svd",
+                "unit": 0
+            }
+        ],
+        "sub_family": "STM32H5F4",
+        "vendor": "STMicroelectronics:13"
+    },
     "STM32H563ZITx": {
         "algorithms": [
             {
