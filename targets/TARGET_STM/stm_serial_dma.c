@@ -47,7 +47,7 @@
 extern int8_t get_uart_index(UARTName uart_name);
 
 #define SERIAL_DMA_LINKS (sizeof(UARTTxDMALinks) / sizeof(UARTTxDMALinks[0]))
-#define SERIAL_DMA_MAX_UARTS 8
+#define SERIAL_DMA_MAX_UARTS 12
 
 _Static_assert(SERIAL_DMA_LINKS <= SERIAL_DMA_MAX_UARTS, "more UARTs than serial_dma vectors");
 
@@ -142,10 +142,15 @@ SERIAL_DMA_VECTOR(4)
 SERIAL_DMA_VECTOR(5)
 SERIAL_DMA_VECTOR(6)
 SERIAL_DMA_VECTOR(7)
+SERIAL_DMA_VECTOR(8)
+SERIAL_DMA_VECTOR(9)
+SERIAL_DMA_VECTOR(10)
+SERIAL_DMA_VECTOR(11)
 
 static void (*const serial_dma_vectors[SERIAL_DMA_MAX_UARTS])(void) = {
     serial_dma_uart_irq_0, serial_dma_uart_irq_1, serial_dma_uart_irq_2, serial_dma_uart_irq_3,
     serial_dma_uart_irq_4, serial_dma_uart_irq_5, serial_dma_uart_irq_6, serial_dma_uart_irq_7,
+    serial_dma_uart_irq_8, serial_dma_uart_irq_9, serial_dma_uart_irq_10, serial_dma_uart_irq_11,
 };
 
 static void serial_dma_tx_irq(void *context)

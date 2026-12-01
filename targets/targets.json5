@@ -2610,7 +2610,8 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "FLASH",
             "CAN",
             "CAN_FD",
-            "CRC"
+            "CRC",
+            "SERIAL_DMA"
         ],
         "device_has_remove": [
             "LPTICKER",

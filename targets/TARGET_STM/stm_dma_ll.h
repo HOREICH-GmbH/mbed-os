@@ -27,7 +27,7 @@
  *
  *  - v2 (STM32L4 ...): channels with a fixed request, CNDTR/CMAR/CPAR, flags in the controller's ISR/IFCR;
  *    circular by CCR.CIRC.
- *  - v3 (STM32U5 GPDMA): CBR1/CSAR/CDAR, flags in the channel's CSR/CFCR; no circular mode - a circular transfer
+ *  - v3 (STM32U5 / STM32H5 GPDMA): CBR1/CSAR/CDAR, flags in the channel's CSR/CFCR; no circular mode - a circular transfer
  *    is a linked list of one item that reloads the block length and the destination and links back to itself.
  *
  * Every function is inline; the caller keeps them in its interrupt context or a critical section as needed.
@@ -43,6 +43,9 @@
 #define STM_DMA_LL_SUPPORTED 1
 #elif defined(TARGET_STM32U5)
 #include "stm32u5xx_ll_dma.h"
+#define STM_DMA_LL_SUPPORTED 1
+#elif defined(TARGET_STM32H5)
+#include "stm32h5xx_ll_dma.h"
 #define STM_DMA_LL_SUPPORTED 1
 #else
 #define STM_DMA_LL_SUPPORTED 0

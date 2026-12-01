@@ -155,6 +155,8 @@ struct can_s {
 
 #define HAL_CRC_IS_SUPPORTED(polynomial, width) ((width) == 7 || (width) == 8 || (width) == 16 || (width) == 32)
 
+#include "serial_dma_object.h"
+
 /* rtc_api.c */
 #define __HAL_RCC_PWR_CLK_ENABLE()
 
