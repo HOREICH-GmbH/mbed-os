@@ -748,6 +748,24 @@ typedef struct
   * @}
   */
 
+#if defined(TAMP_OR_IN2_RMP) || defined(TAMP_OR_IN3_RMP) || defined(TAMP_OR_IN4_RMP) || \
+    defined(TAMP_OR_OUT3_RMP) || defined(TAMP_OR_OUT5_RMP)
+/** @defgroup RTC_LL_EC_TAMPER_REMAP   TAMPER REMAP
+  * @{
+  */
+#define LL_RTC_TAMPER_RMP_TAMP_IN2_PA0_TO_PI8       TAMP_OR_IN2_RMP
+#define LL_RTC_TAMPER_RMP_TAMP_IN3_PC1_TO_PE6       TAMP_OR_IN3_RMP
+#define LL_RTC_TAMPER_RMP_TAMP_IN4_PA2_TO_PI11      TAMP_OR_IN4_RMP
+#define LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PI8     TAMP_OR_OUT3_RMP_0
+#define LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PE3     TAMP_OR_OUT3_RMP_1
+#define LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PA2     TAMP_OR_OUT3_RMP
+#define LL_RTC_TAMPER_RMP_TAMP_OUT5_PI11_TO_PC1     TAMP_OR_OUT5_RMP
+/**
+  * @}
+  */
+#endif /* defined(TAMP_OR_IN2_RMP) || defined(TAMP_OR_IN3_RMP) || defined(TAMP_OR_IN4_RMP) || \
+          defined(TAMP_OR_OUT3_RMP) || defined(TAMP_OR_OUT5_RMP) */
+
 /** @defgroup RTC_LL_EC_BKP  BACKUP
   * @{
   */
@@ -3507,7 +3525,7 @@ __STATIC_INLINE void LL_RTC_TAMPER_ITAMP_Disable(const RTC_TypeDef *RTCx, uint32
 /**
   * @brief  Enable backup register erase after internal tamper event detection
   * @rmtoll TAMP_CR3       ITAMP1NOER     LL_RTC_TAMPER_ITAMP_EnableEraseBKP
-  * @rmtoll TAMP_CR3       ITAMP2NOER     LL_RTC_TAMPER_ITAMP_EnableEraseBKP
+  *         TAMP_CR3       ITAMP2NOER...  LL_RTC_TAMPER_ITAMP_EnableEraseBKP
   * @param  RTCx RTC Instance
   * @param  InternalTamper This parameter can be a combination of the following values:
   *         @arg @ref RTC_LL_EC_ITAMPER_NOERASE
@@ -3523,7 +3541,7 @@ __STATIC_INLINE void LL_RTC_TAMPER_ITAMP_EnableEraseBKP(const RTC_TypeDef *RTCx,
 /**
   * @brief  Disable backup register erase after internal tamper event detection
   * @rmtoll TAMP_CR3       ITAMP1NOER     LL_RTC_TAMPER_ITAMP_DisableEraseBKP
-  * @rmtoll TAMP_CR3       ITAMP2NOER     LL_RTC_TAMPER_ITAMP_DisableEraseBKP
+  *         TAMP_CR3       ITAMP2NOER...  LL_RTC_TAMPER_ITAMP_DisableEraseBKP
   * @param  RTCx RTC Instance
   * @param  InternalTamper This parameter can be a combination of the following values:
   *         @arg @ref RTC_LL_EC_ITAMPER_NOERASE
@@ -3730,6 +3748,83 @@ __STATIC_INLINE uint32_t LL_RTC_IsActiveFlag_ATAMP_SEEDF(void)
 /**
   * @}
   */
+
+#if defined(TAMP_OR_IN2_RMP) || defined(TAMP_OR_IN3_RMP) || defined(TAMP_OR_IN4_RMP) || \
+    defined(TAMP_OR_OUT3_RMP) || defined(TAMP_OR_OUT5_RMP)
+/** @defgroup RTC_LL_EF_Remap_Tamper Remap Tamper
+  * @{
+  */
+/**
+  * @brief  Enable remap of TAMP INx on a different pin.
+  * @rmtoll
+  *  TAMP_OR           IN2_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           IN3_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           IN4_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           OUT3_RMP      LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           OUT5_RMP      LL_RTC_TAMPER_EnableRemap
+  * @param  tamp_remap This parameter can be a combination of the following values:
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN2_PA0_TO_PI8
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN3_PC1_TO_PE6
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN4_PA2_TO_PI11
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PI8
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PE3
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PA2
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT5_PI11_TO_PC1
+  */
+__STATIC_INLINE void LL_RTC_TAMPER_EnableRemap(uint32_t tamp_remap)
+{
+  SET_BIT(TAMP->OR, tamp_remap);
+}
+
+/**
+  * @brief  Disable remap of TAMP INx on a different pin.
+  * @rmtoll
+  *  TAMP_OR           IN2_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           IN3_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           IN4_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           OUT3_RMP      LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           OUT5_RMP      LL_RTC_TAMPER_EnableRemap
+  * @param  tamp_remap This parameter can be a combination of the following values:
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN2_PA0_TO_PI8
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN3_PC1_TO_PE6
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN4_PA2_TO_PI11
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PI8
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PE3
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PA2
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT5_PI11_TO_PC1
+  */
+__STATIC_INLINE void LL_RTC_TAMPER_DisableRemap(uint32_t tamp_remap)
+{
+  CLEAR_BIT(TAMP->OR, tamp_remap);
+}
+
+/**
+  * @brief  Check if remap of TAMP INx is enabled or disabled.
+  * @rmtoll
+  *  TAMP_OR           IN2_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           IN3_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           IN4_RMP       LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           OUT3_RMP      LL_RTC_TAMPER_EnableRemap \n
+  *  TAMP_OR           OUT5_RMP      LL_RTC_TAMPER_EnableRemap
+  * @param  tamp_remap This parameter can be a combination of the following values:
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN2_PA0_TO_PI8
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN3_PC1_TO_PE6
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_IN4_PA2_TO_PI11
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PI8
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PE3
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT3_PC13_TO_PA2
+  *         @arg @ref LL_RTC_TAMPER_RMP_TAMP_OUT5_PI11_TO_PC1
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RTC_TAMPER_IsEnabledRemap(uint32_t tamp_remap)
+{
+  return ((READ_BIT(TAMP->OR, tamp_remap) == tamp_remap) ? 1UL : 0UL);
+}
+/**
+  * @}
+  */
+#endif /* defined(TAMP_OR_IN2_RMP) || defined(TAMP_OR_IN3_RMP) || defined(TAMP_OR_IN4_RMP) || \
+          defined(TAMP_OR_OUT3_RMP) || defined(TAMP_OR_OUT5_RMP)*/
 
 /** @defgroup RTC_LL_EF_Wakeup Wakeup
   * @{
@@ -6413,6 +6508,50 @@ __STATIC_INLINE uint32_t LL_RTC_GetMonotonicCounter(const RTC_TypeDef *RTCx)
   return READ_REG(TAMP->COUNT1R);
 }
 
+#if defined (RTC_OR_OUT2_RMP)
+/**
+  * @brief  Enable RTC OUT2 remap feature.
+  * @rmtoll RTC_OR           OUT2_RMP          LL_RTC_EnableRemapRtcOut2
+  * @param  RTCx RTC Instance
+  * @retval None
+  */
+__STATIC_INLINE void LL_RTC_EnableRemapRtcOut2(const RTC_TypeDef *RTCx)
+{
+  /* Prevent unused argument(s) compilation warning */
+  UNUSED(RTCx);
+  /* Enable RTC OUT2 remap */
+  SET_BIT(RTC->OR, RTC_OR_OUT2_RMP);
+}
+
+/**
+  * @brief  Disable RTC OUT2 remap feature.
+  * @rmtoll RTC_OR           OUT2_RMP          LL_RTC_DisableRemapRtcOut2
+  * @param  RTCx RTC Instance
+  * @retval None
+  */
+__STATIC_INLINE void LL_RTC_DisableRemapRtcOut2(const RTC_TypeDef *RTCx)
+{
+  /* Prevent unused argument(s) compilation warning */
+  UNUSED(RTCx);
+  /* Disable  RTC OUT2 remap */
+  CLEAR_BIT(RTC->OR, RTC_OR_OUT2_RMP);
+}
+
+/**
+  * @brief  Check if RTC_OUT2 is mapped on PB2.
+  * @rmtoll RTC_OR           OUT2_RMP        IsEnabledRemapRtcOut2
+  * @param  RTCx RTC Instance
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RTC_IsEnabledRemapRtcOut2(const RTC_TypeDef *RTCx)
+{
+  /* Prevent unused argument(s) compilation warning */
+  UNUSED(RTCx);
+  /* Disable  RTC OUT2 remap */
+  return ((READ_BIT(RTC->OR, RTC_OR_OUT2_RMP) == (RTC_OR_OUT2_RMP)) ? 1U : 0U);
+}
+#endif /* defined (RTC_OR_OUT2_RMP) */
+
 /**
   * @}
   */
@@ -6440,11 +6579,11 @@ ErrorStatus LL_RTC_WaitForSynchro(RTC_TypeDef *RTCx);
 /**
   * @}
   */
-#endif /* USE_FULL_LL_DRIVER */
 
 /**
   * @}
   */
+#endif /* USE_FULL_LL_DRIVER */
 
 /**
   * @}

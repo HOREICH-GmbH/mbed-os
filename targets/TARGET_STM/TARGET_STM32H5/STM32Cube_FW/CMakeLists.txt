@@ -9,6 +9,7 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_hal.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_adc.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_adc_ex.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_ccb.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_cec.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_comp.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_cordic.c
@@ -22,6 +23,7 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_hal_dcache.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_dcmi.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_dma.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_dma2d.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_dma_ex.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_dts.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_eth.c
@@ -31,6 +33,7 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_hal_flash.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_flash_ex.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_fmac.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_gfxtim.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_gpio.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_gtzc.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_hash.c
@@ -43,7 +46,11 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_hal_icache.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_irda.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_iwdg.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_jpeg.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_lptim.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_ltdc.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_ltdc_ex.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_mdf.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_mmc.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_mmc_ex.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_nand.c
@@ -54,6 +61,7 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_hal_pcd.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_pcd_ex.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_pka.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_play.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_pssi.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_pwr.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_pwr_ex.c
@@ -67,8 +75,9 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_hal_sai.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_sai_ex.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_sd.c
-        STM32H5xx_HAL_Driver/stm32h5xx_hal_sdram.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_sd_ex.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_sdio.c
+        STM32H5xx_HAL_Driver/stm32h5xx_hal_sdram.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_smartcard.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_smartcard_ex.c
         STM32H5xx_HAL_Driver/stm32h5xx_hal_smbus.c
@@ -92,6 +101,7 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_ll_dac.c
         STM32H5xx_HAL_Driver/stm32h5xx_ll_dlyb.c
         STM32H5xx_HAL_Driver/stm32h5xx_ll_dma.c
+        STM32H5xx_HAL_Driver/stm32h5xx_ll_dma2d.c
         STM32H5xx_HAL_Driver/stm32h5xx_ll_exti.c
         STM32H5xx_HAL_Driver/stm32h5xx_ll_fmac.c
         STM32H5xx_HAL_Driver/stm32h5xx_ll_fmc.c
@@ -114,8 +124,7 @@ target_sources(mbed-stm32h5cube-fw
         STM32H5xx_HAL_Driver/stm32h5xx_ll_utils.c
         STM32H5xx_HAL_Driver/stm32h5xx_util_i3c.c
 
-        # NOTE: Don't compile stm32h5xx_ll_i3c.c, it does not build if the
-        # HAL driver for i3c is enabled due to a circular include issue.
+        # HAL drivers for i3c / play are enabled due to a circular include issue.
 )
 
 target_include_directories(mbed-stm32h5cube-fw

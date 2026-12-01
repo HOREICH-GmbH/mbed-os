@@ -8,7 +8,7 @@
   **********************************************************************************************************************
   * @attention
   *
-  * Copyright (c) 2023 STMicroelectronics.
+  * Copyright (c) 2023-2025 STMicroelectronics.
   * All rights reserved.
   *
   * This software is licensed under terms that can be found in the LICENSE file
@@ -36,6 +36,7 @@ extern "C" {
 #define HAL_MODULE_ENABLED
 #define HAL_ADC_MODULE_ENABLED
 #define HAL_CEC_MODULE_ENABLED
+#define HAL_CCB_MODULE_ENABLED
 #define HAL_COMP_MODULE_ENABLED
 #define HAL_CORDIC_MODULE_ENABLED
 #define HAL_CORTEX_MODULE_ENABLED
@@ -45,15 +46,15 @@ extern "C" {
 #define HAL_DCACHE_MODULE_ENABLED
 #define HAL_DCMI_MODULE_ENABLED
 #define HAL_DMA_MODULE_ENABLED
+#define HAL_DMA2D_MODULE_ENABLED
 #define HAL_DTS_MODULE_ENABLED
 #define HAL_EXTI_MODULE_ENABLED
-
 // Mbed uses a handwritten driver for Eth V2
 // #define HAL_ETH_MODULE_ENABLED
-
 #define HAL_FDCAN_MODULE_ENABLED
 #define HAL_FLASH_MODULE_ENABLED
 #define HAL_FMAC_MODULE_ENABLED
+#define HAL_GFXTIM_MODULE_ENABLED
 #define HAL_GPIO_MODULE_ENABLED
 #define HAL_GTZC_MODULE_ENABLED
 #define HAL_HASH_MODULE_ENABLED
@@ -64,7 +65,10 @@ extern "C" {
 #define HAL_ICACHE_MODULE_ENABLED
 #define HAL_IRDA_MODULE_ENABLED
 #define HAL_IWDG_MODULE_ENABLED
+#define HAL_JPEG_MODULE_ENABLED
 #define HAL_LPTIM_MODULE_ENABLED
+#define HAL_LTDC_MODULE_ENABLED
+#define HAL_MDF_MODULE_ENABLED
 #define HAL_MMC_MODULE_ENABLED
 #define HAL_NAND_MODULE_ENABLED
 #define HAL_NOR_MODULE_ENABLED
@@ -72,6 +76,7 @@ extern "C" {
 #define HAL_OPAMP_MODULE_ENABLED
 #define HAL_PCD_MODULE_ENABLED
 #define HAL_PKA_MODULE_ENABLED
+#define HAL_PLAY_MODULE_ENABLED
 #define HAL_PSSI_MODULE_ENABLED
 #define HAL_PWR_MODULE_ENABLED
 #define HAL_RAMCFG_MODULE_ENABLED
@@ -80,6 +85,7 @@ extern "C" {
 #define HAL_RTC_MODULE_ENABLED
 #define HAL_SAI_MODULE_ENABLED
 #define HAL_SD_MODULE_ENABLED
+#define HAL_SDIO_MODULE_ENABLED
 #define HAL_SDRAM_MODULE_ENABLED
 #define HAL_SMARTCARD_MODULE_ENABLED
 #define HAL_SMBUS_MODULE_ENABLED
@@ -189,6 +195,10 @@ in voltage and temperature.*/
   */
 /* #define USE_FULL_ASSERT    1U */
 
+/* ############################################ Max IO function number for SDIO device ############################## */
+#define SDIO_MAX_IO_NUMBER          7U /*!< SDIO device support maximum IO number */
+#define USE_SDIO_TRANSCEIVER        1U /*!< SDIO Transceiver                      */
+
 /* ############################################ Register callback feature configuration ############################# */
 /**
   * @brief Set below the peripheral configuration  to "1U" to add the support
@@ -202,8 +212,11 @@ in voltage and temperature.*/
 #if !defined  (USE_HAL_ADC_REGISTER_CALLBACKS)
 #define  USE_HAL_ADC_REGISTER_CALLBACKS       0U    /* ADC register callback disabled       */
 #endif
-#if !defined  (USE_HAL_CEC_REGISTER_CALLBACKS )
+#if !defined  (USE_HAL_CEC_REGISTER_CALLBACKS)
 #define  USE_HAL_CEC_REGISTER_CALLBACKS       0U    /* CEC register callback disabled       */
+#endif
+#if !defined  (USE_HAL_CCB_REGISTER_CALLBACKS)
+#define  USE_HAL_CCB_REGISTER_CALLBACKS       0U    /* CCB register callback disabled       */
 #endif
 #if !defined  (USE_HAL_COMP_REGISTER_CALLBACKS)
 #define  USE_HAL_COMP_REGISTER_CALLBACKS      0U    /* COMP register callback disabled      */
@@ -214,6 +227,9 @@ in voltage and temperature.*/
 #if !defined  (USE_HAL_CRYP_REGISTER_CALLBACKS)
 #define  USE_HAL_CRYP_REGISTER_CALLBACKS      0U    /* CRYP register callback disabled      */
 #endif
+#if !defined  (USE_HAL_DMA2D_REGISTER_CALLBACKS)
+#define  USE_HAL_DMA2D_REGISTER_CALLBACKS     0U    /* DMA2D register callback disabled     */
+#endif
 #if !defined  (USE_HAL_DAC_REGISTER_CALLBACKS)
 #define  USE_HAL_DAC_REGISTER_CALLBACKS       0U    /* DAC register callback disabled       */
 #endif
@@ -223,7 +239,7 @@ in voltage and temperature.*/
 #if !defined  (USE_HAL_DTS_REGISTER_CALLBACKS)
 #define  USE_HAL_DTS_REGISTER_CALLBACKS       0U    /* DTS register callback disabled       */
 #endif
-#if !defined  (USE_HAL_ETH_REGISTER_CALLBACKS )
+#if !defined  (USE_HAL_ETH_REGISTER_CALLBACKS)
 #define  USE_HAL_ETH_REGISTER_CALLBACKS       0U    /* ETH register callback disabled       */
 #endif
 #if !defined  (USE_HAL_FDCAN_REGISTER_CALLBACKS)
@@ -232,10 +248,13 @@ in voltage and temperature.*/
 #if !defined  (USE_HAL_FMAC_REGISTER_CALLBACKS)
 #define  USE_HAL_FMAC_REGISTER_CALLBACKS      0U    /* FMAC register callback disabled      */
 #endif
+#if !defined  (USE_HAL_GFXTIM_REGISTER_CALLBACKS)
+#define  USE_HAL_GFXTIM_REGISTER_CALLBACKS    0U    /* GFXTIM register callback disabled    */
+#endif
 #if !defined  (USE_HAL_NOR_REGISTER_CALLBACKS)
 #define  USE_HAL_NOR_REGISTER_CALLBACKS       0U    /* NOR register callback disabled       */
 #endif
-#if !defined  (USE_HAL_HASH_REGISTER_CALLBACKS )
+#if !defined  (USE_HAL_HASH_REGISTER_CALLBACKS)
 #define  USE_HAL_HASH_REGISTER_CALLBACKS      0U    /* HASH register callback disabled      */
 #endif
 #if !defined  (USE_HAL_HCD_REGISTER_CALLBACKS)
@@ -244,20 +263,29 @@ in voltage and temperature.*/
 #if !defined  (USE_HAL_I2C_REGISTER_CALLBACKS)
 #define  USE_HAL_I2C_REGISTER_CALLBACKS       0U    /* I2C register callback disabled       */
 #endif
-#if !defined  (USE_HAL_I2S_REGISTER_CALLBACKS )
+#if !defined  (USE_HAL_I2S_REGISTER_CALLBACKS)
 #define  USE_HAL_I2S_REGISTER_CALLBACKS       0U    /* I2S register callback disabled       */
 #endif
-#if !defined  (USE_HAL_I3C_REGISTER_CALLBACKS )
+#if !defined  (USE_HAL_I3C_REGISTER_CALLBACKS)
 #define  USE_HAL_I3C_REGISTER_CALLBACKS       0U    /* I3C register callback disabled       */
 #endif
-#if !defined  (USE_HAL_IRDA_REGISTER_CALLBACKS )
+#if !defined  (USE_HAL_IRDA_REGISTER_CALLBACKS)
 #define  USE_HAL_IRDA_REGISTER_CALLBACKS      0U    /* IRDA register callback disabled      */
 #endif
-#if !defined  (USE_HAL_IWDG_REGISTER_CALLBACKS )
+#if !defined  (USE_HAL_IWDG_REGISTER_CALLBACKS)
 #define  USE_HAL_IWDG_REGISTER_CALLBACKS      0U    /* IWDG register callback disabled      */
+#endif
+#if !defined  (USE_HAL_JPEG_REGISTER_CALLBACKS)
+#define  USE_HAL_JPEG_REGISTER_CALLBACKS      0U    /* JPEG register callback disabled      */
 #endif
 #if !defined  (USE_HAL_LPTIM_REGISTER_CALLBACKS)
 #define  USE_HAL_LPTIM_REGISTER_CALLBACKS     0U    /* LPTIM register callback disabled     */
+#endif
+#if !defined  (USE_HAL_LTDC_REGISTER_CALLBACKS)
+#define  USE_HAL_LTDC_REGISTER_CALLBACKS      0U    /* LTDC register callback disabled      */
+#endif
+#if !defined  (USE_HAL_MDF_REGISTER_CALLBACKS)
+#define  USE_HAL_MDF_REGISTER_CALLBACKS       0U    /* MDF register callback disabled       */
 #endif
 #if !defined  (USE_HAL_MMC_REGISTER_CALLBACKS)
 #define  USE_HAL_MMC_REGISTER_CALLBACKS       0U    /* MMC register callback disabled       */
@@ -277,6 +305,9 @@ in voltage and temperature.*/
 #if !defined  (USE_HAL_PKA_REGISTER_CALLBACKS)
 #define  USE_HAL_PKA_REGISTER_CALLBACKS       0U    /* PKA register callback disabled       */
 #endif
+#if !defined  (USE_HAL_PLAY_REGISTER_CALLBACKS)
+#define  USE_HAL_PLAY_REGISTER_CALLBACKS      0U    /* PLAY register callback disabled      */
+#endif
 #if !defined  (USE_HAL_RAMCFG_REGISTER_CALLBACKS)
 #define  USE_HAL_RAMCFG_REGISTER_CALLBACKS    0U    /* RAMCFG register callback disabled    */
 #endif
@@ -289,8 +320,11 @@ in voltage and temperature.*/
 #if !defined  (USE_HAL_SAI_REGISTER_CALLBACKS)
 #define  USE_HAL_SAI_REGISTER_CALLBACKS       0U    /* SAI register callback disabled       */
 #endif
-#if !defined  (USE_HAL_SD_REGISTER_CALLBACK)
+#if !defined  (USE_HAL_SD_REGISTER_CALLBACKS)
 #define  USE_HAL_SD_REGISTER_CALLBACKS        0U    /* SD register callback disabled        */
+#endif
+#if !defined  (USE_HAL_SDIO_REGISTER_CALLBACKS)
+#define  USE_HAL_SDIO_REGISTER_CALLBACKS      0U    /* SDIO register callback disabled      */
 #endif
 #if !defined  (USE_HAL_SDRAM_REGISTER_CALLBACKS)
 #define  USE_HAL_SDRAM_REGISTER_CALLBACKS     0U    /* SDRAM register callback disabled     */
@@ -331,6 +365,11 @@ in voltage and temperature.*/
   */
 #define USE_SPI_CRC                   1U
 
+/* DMA2D COMMAND List Feature: Use to activate Command List feature inside HAL DMA2D Driver
+ * Activated (1): DMA2D COmmand list code is present inside driver
+ * Deactivated (0): DMA2D Direct Mode code is present inside driver
+  */
+#define USE_DMA2D_COMMAND_LIST_MODE   0U
 
 /* Includes ----------------------------------------------------------------------------------------------------------*/
 /**
@@ -340,7 +379,11 @@ in voltage and temperature.*/
 #ifdef HAL_RCC_MODULE_ENABLED
 #include "stm32h5xx_hal_rcc.h"
 #endif /* HAL_RCC_MODULE_ENABLED */
-
+  
+#ifdef HAL_CCB_MODULE_ENABLED
+#include "stm32h5xx_hal_ccb.h"
+#endif /* HAL_CCB_MODULE_ENABLED */
+  
 #ifdef HAL_GPIO_MODULE_ENABLED
 #include "stm32h5xx_hal_gpio.h"
 #endif /* HAL_GPIO_MODULE_ENABLED */
@@ -360,6 +403,10 @@ in voltage and temperature.*/
 #ifdef HAL_DMA_MODULE_ENABLED
 #include "stm32h5xx_hal_dma.h"
 #endif /* HAL_DMA_MODULE_ENABLED */
+
+#ifdef HAL_DMA2D_MODULE_ENABLED
+#include "stm32h5xx_hal_dma2d.h"
+#endif /* HAL_DMA2D_MODULE_ENABLED */
 
 #ifdef HAL_DTS_MODULE_ENABLED
 #include "stm32h5xx_hal_dts.h"
@@ -393,6 +440,10 @@ in voltage and temperature.*/
 #include "stm32h5xx_hal_flash.h"
 #endif /* HAL_FLASH_MODULE_ENABLED */
 
+#ifdef HAL_GFXTIM_MODULE_ENABLED
+#include "stm32h5xx_hal_gfxtim.h"
+#endif /* HAL_GFXTIM_MODULE_ENABLED */
+
 #ifdef HAL_HASH_MODULE_ENABLED
 #include "stm32h5xx_hal_hash.h"
 #endif /* HAL_HASH_MODULE_ENABLED */
@@ -404,6 +455,10 @@ in voltage and temperature.*/
 #ifdef HAL_SDRAM_MODULE_ENABLED
 #include "stm32h5xx_hal_sdram.h"
 #endif /* HAL_SDRAM_MODULE_ENABLED */
+
+#ifdef HAL_MDF_MODULE_ENABLED
+#include "stm32h5xx_hal_mdf.h"
+#endif /* HAL_MDF_MODULE_ENABLED */
 
 #ifdef HAL_MMC_MODULE_ENABLED
 #include "stm32h5xx_hal_mmc.h"
@@ -433,9 +488,17 @@ in voltage and temperature.*/
 #include "stm32h5xx_hal_iwdg.h"
 #endif /* HAL_IWDG_MODULE_ENABLED */
 
+#ifdef HAL_JPEG_MODULE_ENABLED
+#include "stm32h5xx_hal_jpeg.h"
+#endif /* HAL_JPEG_MODULE_ENABLED */
+
 #ifdef HAL_LPTIM_MODULE_ENABLED
 #include "stm32h5xx_hal_lptim.h"
 #endif /* HAL_LPTIM_MODULE_ENABLED */
+
+#ifdef HAL_LTDC_MODULE_ENABLED
+#include "stm32h5xx_hal_ltdc.h"
+#endif /* HAL_LTDC_MODULE_ENABLED */
 
 #ifdef HAL_PWR_MODULE_ENABLED
 #include "stm32h5xx_hal_pwr.h"
@@ -460,6 +523,10 @@ in voltage and temperature.*/
 #ifdef HAL_SD_MODULE_ENABLED
 #include "stm32h5xx_hal_sd.h"
 #endif /* HAL_SD_MODULE_ENABLED */
+
+#ifdef HAL_SDIO_MODULE_ENABLED
+#include "stm32h5xx_hal_sdio.h"
+#endif /* HAL_SDIO_MODULE_ENABLED */
 
 #ifdef HAL_SMBUS_MODULE_ENABLED
 #include "stm32h5xx_hal_smbus.h"
@@ -549,11 +616,15 @@ in voltage and temperature.*/
 #include "stm32h5xx_hal_ramcfg.h"
 #endif /* HAL_RAMCFG_MODULE_ENABLED */
 
+#ifdef HAL_PLAY_MODULE_ENABLED
+#include "stm32h5xx_hal_play.h"
+#endif /* HAL_PLAY_MODULE_ENABLED */
+
 /* Exported macro ----------------------------------------------------------------------------------------------------*/
 #ifdef  USE_FULL_ASSERT
 #include "stm32_assert.h" // MBED patch
 #else
-  #define assert_param(expr) ((void)0U)
+#define assert_param(expr) ((void)0U)
 #endif /* USE_FULL_ASSERT */
 
 #ifdef __cplusplus
