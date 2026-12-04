@@ -3728,6 +3728,7 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "CRC",
             "FLASH",
             "MPU",
+            "RTC_ALARM",
             "SERIAL_ASYNCH",
             "SERIAL_DMA",
             "TRNG"

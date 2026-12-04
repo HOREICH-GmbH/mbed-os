@@ -44,6 +44,15 @@ static int RTC_inited = 0;
 
 static RTC_HandleTypeDef RtcHandle;
 
+#if DEVICE_RTC_ALARM
+#if TARGET_STM32F1
+#error "RTC_ALARM: the STM32F1's RTC has no calendar alarm of this kind"
+#endif
+#include "rtc_alarm_api.h"
+static int64_t rtc_alarm_read_calendar(void);
+static void rtc_alarm_time_written(int64_t before, int64_t after);
+#endif /* DEVICE_RTC_ALARM */
+
 void rtc_init(void)
 {
     RCC_OscInitTypeDef RCC_OscInitStruct = {0};
@@ -250,6 +259,7 @@ void rtc_write(time_t t)
     // Convert the time into a tm
     struct tm timeinfo;
     if (_rtc_localtime(t, &timeinfo, RTC_4_YEAR_LEAP_YEAR_SUPPORT) == false) {
+        core_util_critical_section_exit(); // it returned with interrupts off
         return;
     }
 
@@ -280,6 +290,10 @@ void rtc_write(time_t t)
     LPTICKER_RTC_time = (timeStruct.Seconds + timeStruct.Minutes * 60 + timeStruct.Hours * 60 * 60) * PREDIV_S_VALUE;
 #endif /* DEVICE_LPTICKER && !MBED_CONF_TARGET_LPTICKER_LPTIM */
 
+#if DEVICE_RTC_ALARM
+    const int64_t alarm_before = rtc_alarm_read_calendar();
+#endif
+
     // Change the RTC current date/time
     if (HAL_RTC_SetDate(&RtcHandle, &dateStruct, RTC_FORMAT_BIN) != HAL_OK) {
         error("HAL_RTC_SetDate error\n");
@@ -287,6 +301,12 @@ void rtc_write(time_t t)
     if (HAL_RTC_SetTime(&RtcHandle, &timeStruct, RTC_FORMAT_BIN) != HAL_OK) {
         error("HAL_RTC_SetTime error\n");
     }
+
+#if DEVICE_RTC_ALARM
+    // Every path that sets the time ends here (set_time(), horOS System::SetTime()), so this is the one
+    // place an armed alarm learns of it - see rtc_alarm_api.h
+    rtc_alarm_time_written(alarm_before, (int64_t)t);
+#endif
 
     core_util_critical_section_exit();
 #endif /* TARGET_STM32F1 */
@@ -462,5 +482,227 @@ void rtc_deactivate_wake_up_timer(void)
 }
 
 #endif /* DEVICE_LPTICKER && !MBED_CONF_TARGET_LPTICKER_LPTIM */
+
+#if DEVICE_RTC_ALARM
+
+/*
+ * The calendar alarm (rtc_alarm_api.h) on Alarm A. The hardware matches day of month + hh:mm:ss (no
+ * sub-seconds), so the alarm fires at the start of its second; a time further away than one match can
+ * tell apart is reached in steps of RTC_ALARM_MAX_STEP.
+ *
+ * The interrupt never trusts the match alone: it compares the calendar with the alarm's time, so an
+ * intermediate step, a match the time set back produced early, and a forced pending (a time set past the
+ * alarm, an alarm armed in the past) all take the same path.
+ */
+
+#define RTC_ALARM_DAY        (24 * 60 * 60)
+#define RTC_ALARM_MAX_STEP   ((int64_t)27 * RTC_ALARM_DAY)
+
+static volatile int s_alarm_armed = 0;
+static volatile int s_alarm_time_changed = 0;
+static int64_t s_alarm_when = 0;
+static rtc_alarm_mode_t s_alarm_mode = RTC_ALARM_WALL_CLOCK;
+static rtc_alarm_handler_t s_alarm_handler = NULL;
+
+/* Days since 1970-01-01 of a proleptic Gregorian date, negative before (H. Hinnant, days_from_civil). */
+static int64_t rtc_alarm_days_from_civil(int32_t y, uint32_t m, uint32_t d)
+{
+    y -= (m <= 2) ? 1 : 0;
+    const int32_t era = ((y >= 0) ? y : (y - 399)) / 400;
+    const uint32_t yoe = (uint32_t)(y - era * 400);
+    const uint32_t doy = (153 * ((m > 2) ? (m - 3) : (m + 9)) + 2) / 5 + d - 1;
+    const uint32_t doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return (int64_t)era * 146097 + (int64_t)doe - 719468;
+}
+
+/* The day of month of a day counted from 1970-01-01 (civil_from_days, the month and year left out). */
+static uint32_t rtc_alarm_day_of_month(int64_t days)
+{
+    days += 719468;
+    const int64_t era = ((days >= 0) ? days : (days - 146096)) / 146097;
+    const uint32_t doe = (uint32_t)(days - era * 146097);
+    const uint32_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    const uint32_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    const uint32_t mp = (5 * doy + 2) / 153;
+    return doy - (153 * mp + 2) / 5 + 1;
+}
+
+static int64_t rtc_alarm_floor_div(int64_t a, int64_t b)
+{
+    const int64_t q = a / b;
+    return ((a % b) != 0 && ((a < 0) != (b < 0))) ? (q - 1) : q;
+}
+
+/* The calendar in signed seconds since 1970: rtc_read()'s scale (the year register + 1968, see rtc_write()),
+ * but also before 1970, where an RTC that was never set runs. */
+static int64_t rtc_alarm_read_calendar(void)
+{
+    /* Shadow registers are bypassed (rtc_init()): read until two reads agree, as rtc_read() does */
+    uint32_t tr = RTC->TR & RTC_TR_RESERVED_MASK;
+    uint32_t dr = RTC->DR & RTC_DR_RESERVED_MASK;
+    while ((tr != (RTC->TR & RTC_TR_RESERVED_MASK)) || (dr != (RTC->DR & RTC_DR_RESERVED_MASK))) {
+        tr = RTC->TR & RTC_TR_RESERVED_MASK;
+        dr = RTC->DR & RTC_DR_RESERVED_MASK;
+    }
+
+    const int32_t year   = 1968 + RTC_Bcd2ToByte((uint8_t)((dr & (RTC_DR_YT | RTC_DR_YU)) >> 16));
+    const uint32_t month = RTC_Bcd2ToByte((uint8_t)((dr & (RTC_DR_MT | RTC_DR_MU)) >> 8));
+    const uint32_t day   = RTC_Bcd2ToByte((uint8_t)(dr & (RTC_DR_DT | RTC_DR_DU)));
+    const uint32_t hours = RTC_Bcd2ToByte((uint8_t)((tr & (RTC_TR_HT | RTC_TR_HU)) >> 16));
+    const uint32_t mins  = RTC_Bcd2ToByte((uint8_t)((tr & (RTC_TR_MNT | RTC_TR_MNU)) >> 8));
+    const uint32_t secs  = RTC_Bcd2ToByte((uint8_t)(tr & (RTC_TR_ST | RTC_TR_SU)));
+
+    return rtc_alarm_days_from_civil(year, month, day) * RTC_ALARM_DAY + hours * 3600 + mins * 60 + secs;
+}
+
+/* Programs Alarm A towards s_alarm_when, the calendar being @p now; pends the interrupt when it is due
+ * already. In a critical section. */
+static void rtc_alarm_program(int64_t now)
+{
+    RtcHandle.Instance = RTC;
+
+    if (s_alarm_when <= now) {
+        NVIC_SetPendingIRQ(RTC_Alarm_IRQn);
+        return;
+    }
+
+    const int64_t at = (s_alarm_when - now > RTC_ALARM_MAX_STEP) ? (now + RTC_ALARM_MAX_STEP) : s_alarm_when;
+    const int64_t days = rtc_alarm_floor_div(at, RTC_ALARM_DAY);
+    const uint32_t second_of_day = (uint32_t)(at - days * RTC_ALARM_DAY);
+
+    RTC_AlarmTypeDef alarm = {0};
+    alarm.AlarmTime.Hours          = (uint8_t)(second_of_day / 3600);
+    alarm.AlarmTime.Minutes        = (uint8_t)((second_of_day / 60) % 60);
+    alarm.AlarmTime.Seconds        = (uint8_t)(second_of_day % 60);
+    alarm.AlarmTime.SubSeconds     = 0;
+    alarm.AlarmTime.TimeFormat     = RTC_HOURFORMAT12_AM;
+    alarm.AlarmTime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
+    alarm.AlarmTime.StoreOperation = RTC_STOREOPERATION_RESET;
+    alarm.AlarmMask                = RTC_ALARMMASK_NONE;
+    alarm.AlarmSubSecondMask       = RTC_ALARMSUBSECONDMASK_ALL;
+    alarm.AlarmDateWeekDaySel      = RTC_ALARMDATEWEEKDAYSEL_DATE;
+    alarm.AlarmDateWeekDay         = (uint8_t)rtc_alarm_day_of_month(days);
+    alarm.Alarm                    = RTC_ALARM_A;
+
+    /* A flag left by an earlier match must not pass for this one; the interrupt compares anyway */
+    __HAL_RTC_ALARM_CLEAR_FLAG(&RtcHandle, RTC_FLAG_ALRAF);
+    if (HAL_RTC_SetAlarm_IT(&RtcHandle, &alarm, RTC_FORMAT_BIN) != HAL_OK) {
+        error("rtc_alarm: HAL_RTC_SetAlarm_IT error\n");
+    }
+
+    /* The second may have turned to the alarm's while it was written: then it would wait for next month */
+    if (rtc_alarm_read_calendar() >= at) {
+        NVIC_SetPendingIRQ(RTC_Alarm_IRQn);
+    }
+}
+
+static void rtc_alarm_irq(void)
+{
+    RtcHandle.Instance = RTC;
+    __HAL_RTC_ALARM_CLEAR_FLAG(&RtcHandle, RTC_FLAG_ALRAF);
+#ifdef __HAL_RTC_ALARM_EXTI_CLEAR_FLAG
+    __HAL_RTC_ALARM_EXTI_CLEAR_FLAG();
+#endif
+
+    if (!s_alarm_armed) {
+        s_alarm_time_changed = 0;
+        return;
+    }
+
+    const rtc_alarm_handler_t handler = s_alarm_handler;
+    const int64_t now = rtc_alarm_read_calendar();
+
+    if (now >= s_alarm_when) {
+        s_alarm_armed = 0;
+        s_alarm_time_changed = 0;
+        HAL_RTC_DeactivateAlarm(&RtcHandle, RTC_ALARM_A);
+        if (handler != NULL) {
+            handler(RTC_ALARM_DUE);
+        }
+        return;
+    }
+
+    /* Not due: an intermediate step, a match before a time set back, or a time change to report */
+    rtc_alarm_program(now);
+
+    if (s_alarm_time_changed) {
+        s_alarm_time_changed = 0;
+        if (handler != NULL) {
+            handler(RTC_ALARM_TIME_CHANGED); /* may arm it anew */
+        }
+    }
+}
+
+/* From rtc_write(), in its critical section, after the calendar was written */
+static void rtc_alarm_time_written(int64_t before, int64_t after)
+{
+    if (!s_alarm_armed) {
+        return;
+    }
+
+    if (s_alarm_mode == RTC_ALARM_ELAPSED) {
+        s_alarm_when += after - before; /* the time left is kept, to the second */
+    } else {
+        s_alarm_time_changed = 1;       /* reported by the interrupt unless the alarm is due */
+        NVIC_SetPendingIRQ(RTC_Alarm_IRQn);
+    }
+    rtc_alarm_program(after);
+}
+
+int64_t rtc_alarm_now(void)
+{
+    rtc_init();
+    return rtc_alarm_read_calendar();
+}
+
+void rtc_alarm_set(int64_t when, rtc_alarm_mode_t mode, rtc_alarm_handler_t handler)
+{
+    rtc_init();
+
+    core_util_critical_section_enter();
+    s_alarm_when = when;
+    s_alarm_mode = mode;
+    s_alarm_handler = handler;
+    s_alarm_time_changed = 0;
+    s_alarm_armed = 1;
+
+    NVIC_SetVector(RTC_Alarm_IRQn, (uint32_t)rtc_alarm_irq);
+    NVIC_EnableIRQ(RTC_Alarm_IRQn);
+    rtc_alarm_program(rtc_alarm_read_calendar());
+    core_util_critical_section_exit();
+}
+
+void rtc_alarm_cancel(void)
+{
+    core_util_critical_section_enter();
+    s_alarm_armed = 0;
+    s_alarm_time_changed = 0;
+    s_alarm_handler = NULL;
+    if (RTC_inited) {
+        RtcHandle.Instance = RTC;
+        HAL_RTC_DeactivateAlarm(&RtcHandle, RTC_ALARM_A);
+        __HAL_RTC_ALARM_CLEAR_FLAG(&RtcHandle, RTC_FLAG_ALRAF);
+#ifdef __HAL_RTC_ALARM_EXTI_CLEAR_FLAG
+        __HAL_RTC_ALARM_EXTI_CLEAR_FLAG();
+#endif
+    }
+    NVIC_ClearPendingIRQ(RTC_Alarm_IRQn);
+    core_util_critical_section_exit();
+}
+
+int64_t rtc_alarm_target(void)
+{
+    core_util_critical_section_enter();
+    const int64_t when = s_alarm_when;
+    core_util_critical_section_exit();
+    return when;
+}
+
+int rtc_alarm_armed(void)
+{
+    return s_alarm_armed;
+}
+
+#endif /* DEVICE_RTC_ALARM */
 
 #endif /* DEVICE_RTC */
