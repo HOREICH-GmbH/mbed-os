@@ -2613,10 +2613,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "CRC",
             "SERIAL_DMA"
         ],
-        "device_has_remove": [
-            "LPTICKER",
-			"SERIAL_FC"
-        ],
+        // LPTICKER from LPTIM1 (targets/TARGET_STM/lp_ticker.c, as the U5), clocked from the LSE where
+        // lse-available, else the LSI. ES0639 2.10.1 / 2.10.3 (LPTIM ENABLE / DIER) do not apply: the driver
+        // never clears ENABLE (re-init resets LPTIM1 through RCC) and writes DIER only in lp_ticker_init().
         "is_mcu_family_target": true
     },
 	"MCU_STM32H503xB": {
